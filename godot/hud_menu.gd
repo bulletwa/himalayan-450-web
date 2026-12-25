@@ -19,6 +19,7 @@ var has_garage := true
 
 var _menu_button: Button
 var _menu: PanelContainer
+var _grid: GridContainer
 var _help: PanelContainer
 var _crash: PanelContainer
 var _turn: ColorRect
@@ -46,17 +47,16 @@ func _ready() -> void:
 	_bar.offset_top = -12
 	_bar.offset_bottom = -12
 	_menu = _card()
-	var grid := GridContainer.new()
-	grid.columns = 2
-	for entry in [[KEY_R, "Restart"], [KEY_V, "Camera"], [KEY_M, "Ride mode"], [KEY_B, "Rear ABS"], [KEY_C, "Auto shift"],
+	_grid = GridContainer.new()
+	for entry in [[KEY_J, "Steering assist"], [KEY_R, "Restart"], [KEY_V, "Camera"], [KEY_M, "Ride mode"], [KEY_B, "Rear ABS"], [KEY_C, "Auto shift"],
 			[KEY_1, "Preload"], [KEY_T, "Telemetry"], [KEY_H, "Rider"], [KEY_SLASH, "Help"], [KEY_G, "Garage"]]:
 		var key: int = entry[0]
 		var button := _button(entry[1], _choose.bind(key))
 		button.custom_minimum_size = Vector2(170, 46)
 		_labels[key] = button
-		grid.add_child(button)
+		_grid.add_child(button)
 	var box := VBoxContainer.new()
-	box.add_child(grid)
+	box.add_child(_grid)
 	box.add_child(_button("Close", close))
 	_menu.add_child(box)
 	_crash = _card()
@@ -139,7 +139,7 @@ func _build_help() -> void:
 	if touch:
 		box.add_child(_heading("How to ride"))
 		var text := Label.new()
-		text.text = "Left thumb: slide to lean.\nRight thumb: hold GAS or BRAKE.\nGears change by themselves.\nTurn auto shift off in the menu to change them."
+		text.text = "The bike holds the road by itself.\nLeft thumb: the arrows move it across.\nRight thumb: hold GAS or BRAKE.\nGears change by themselves.\nTo ride off the road, turn steering assist off in the menu."
 		box.add_child(text)
 	else:
 		var columns := HBoxContainer.new()
@@ -196,7 +196,7 @@ func _choose(key: int) -> void:
 	if key == KEY_1:
 		act.emit(KEY_1 + _preload % 6)
 		return
-	if key in [KEY_R, KEY_SLASH, KEY_G, KEY_T, KEY_H]:
+	if key in [KEY_J, KEY_R, KEY_SLASH, KEY_G, KEY_T, KEY_H]:
 		close()
 	act.emit(key)
 
@@ -204,6 +204,12 @@ func _choose(key: int) -> void:
 # What main.gd knows, shown on the menu and deciding which pieces are up.
 func show_state(state: Dictionary) -> void:
 	_preload = state.preload
+	_grid.columns = 3 if touch else 2  # short and wide on a phone, so that buttons keep their size
+	_labels[KEY_J].visible = touch
+	_labels[KEY_J].text = "Steering assist: %s" % ("on" if state.assist else "off")
+	if touch and _menu_button.custom_minimum_size.y < 48.0:
+		_menu_button.custom_minimum_size = Vector2(76, 48)
+		_layout()
 	_labels[KEY_B].text = "Rear ABS: %s" % ("on" if state.abs else "off")
 	_labels[KEY_C].text = "Auto shift: %s" % ("on" if state.auto else "off")
 	_labels[KEY_M].text = "Mode: %s" % ("Eco" if state.eco else "Performance")

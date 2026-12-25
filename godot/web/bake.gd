@@ -350,6 +350,26 @@ func _data(part: Dictionary) -> Dictionary:
 	return data
 
 
+var _riding := {}  # material: the one the riding scene wears
+
+
+# The camouflage paint is drawn 3840 pixels wide: a quarter of that is plenty at riding distance, and it is
+# most of the file and of a phone's picture memory. The garage keeps the whole one.
+func _for_riding(material: Material) -> Material:
+	if not (material is ShaderMaterial and material.get_shader_parameter("camo_map") is Texture2D):
+		return material
+	if not _riding.has(material):
+		var copy: ShaderMaterial = material.duplicate()
+		var picture: Image = copy.get_shader_parameter("camo_map").get_image()
+		if picture.is_compressed():
+			picture.decompress()
+		picture.resize(picture.get_width() / 2, picture.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+		picture.generate_mipmaps()
+		copy.set_shader_parameter("camo_map", ImageTexture.create_from_image(picture))
+		_riding[material] = copy
+	return _riding[material]
+
+
 func _save_light() -> void:
 	var top := Node3D.new()
 	var merged := {}
@@ -366,14 +386,14 @@ func _save_light() -> void:
 		if part.keep:  # its own node, in its own coordinates
 			var own := ArrayMesh.new()
 			for s in node.mesh.get_surface_count():
-				_add(own, node.mesh.surface_get_arrays(s), _surface_material(node, s))
+				_add(own, node.mesh.surface_get_arrays(s), _for_riding(_surface_material(node, s)))
 				before += node.mesh.surface_get_array_index_len(s) / 3
 				after += node.mesh.surface_get_array_index_len(s) / 3
 			_node(top, own, _data(part))
 			continue
 		var small: bool = node.mesh.get_aabb().size.length() * item.home.basis.get_scale().x < 0.1
 		for s in node.mesh.get_surface_count():
-			var material := _surface_material(node, s)
+			var material := _for_riding(_surface_material(node, s))
 			var placed := _placed(item, s, material)
 			before += placed[Mesh.ARRAY_INDEX].size() / 3
 			var close: bool = part.body == 2 or item.info.group == "fuel tank"

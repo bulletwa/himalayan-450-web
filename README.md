@@ -41,7 +41,9 @@ Gamepad support is included (left stick steer, RT throttle, LT front brake, A re
 
 ### On a phone
 
-Hold it sideways. Slide your left thumb to lean, and hold **GAS** or **BRAKE** with your right. Gear buttons appear when auto shift is turned off in the menu.
+Hold it sideways. The bike follows the road by itself; the **arrows** under your left thumb move it across, and you hold **GAS** or **BRAKE** with your right. To ride off the road, turn **Steering assist** off in the menu. Gear buttons appear when auto shift is off.
+
+On Android the first tap fills the screen. On an iPhone, use **Share > Add to Home Screen** for full screen. Add `?perf=1` to the address to see frame rate and frame time.
 
 ### Garage mode
 

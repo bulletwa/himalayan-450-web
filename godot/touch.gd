@@ -1,20 +1,20 @@
 extends Control
-# The phone's controls: slide a thumb on the left to lean, hold the pads on the right. It follows each
-# finger itself, as ordinary buttons take only the first.
+# The phone's controls: two arrows under the left thumb, throttle and brake under the right. It follows each
+# finger itself, as ordinary buttons take only the first, and a thumb may slide from one pad to the next.
 
 signal act(key: int)
 
-const PANEL := Color(0.05, 0.06, 0.08, 0.55)
-const EDGE := Color(1.0, 1.0, 1.0, 0.55)
+const PANEL := Color(0.04, 0.05, 0.07, 0.42)
+const EDGE := Color(1.0, 1.0, 1.0, 0.7)
 const ACCENT := Color(1.0, 0.72, 0.25)
-const FULL_LEAN := 70.0  # points of thumb travel
+const STOP := Color(0.95, 0.33, 0.27)
 
 var steer := 0.0  # -1 to 1
 var gas := 0.0
 var brake := 0.0
 var manual := false  # show the gear pads
 
-var _fingers := {}  # finger: {kind, from, at}
+var _fingers := {}  # finger: {side, at}
 
 
 func _notification(what: int) -> void:
@@ -27,17 +27,34 @@ func release() -> void:
 	_read()
 
 
-# Where each pad is: [middle, radius, label].
+# Where each pad is: [middle, radius, side].
 func pads() -> Dictionary:
+	var r := clampf(size.y * 0.14, 46.0, 66.0)
 	var out := {
-		"gas": [Vector2(size.x - 84, size.y - 92), 62.0, "GAS"],
-		"brake": [Vector2(size.x - 208, size.y - 70), 50.0, "BRAKE"],
+		"left": [Vector2(r + 18.0, size.y - r - 20.0), r, "steer"],
+		"right": [Vector2(r * 3.0 + 40.0, size.y - r - 20.0), r, "steer"],
+		"gas": [Vector2(size.x - r * 1.1 - 16.0, size.y - r * 1.55 - 18.0), r * 1.1, "pedal"],
+		"brake": [Vector2(size.x - r * 3.15 - 34.0, size.y - r - 14.0), r, "pedal"],
 	}
 	if manual:
-		out["down"] = [Vector2(size.x - 196, size.y - 180), 30.0, "-"]
-		out["neutral"] = [Vector2(size.x - 126, size.y - 198), 30.0, "N"]
-		out["up"] = [Vector2(size.x - 56, size.y - 198), 30.0, "+"]
+		var top: float = out.gas[0].y - r * 1.1 - 42.0
+		out["down"] = [Vector2(size.x - 190.0, top), 30.0, "gear"]
+		out["neutral"] = [Vector2(size.x - 120.0, top), 30.0, "gear"]
+		out["up"] = [Vector2(size.x - 50.0, top), 30.0, "gear"]
 	return out
+
+
+# The pad of one side that a finger is on: the nearest within a generous reach.
+func _under(at: Vector2, side: String, all: Dictionary) -> String:
+	var best := ""
+	var nearest := 1.45
+	for kind in all:
+		if all[kind][2] == side:
+			var off: float = at.distance_to(all[kind][0]) / all[kind][1]
+			if off < nearest:
+				nearest = off
+				best = kind
+	return best
 
 
 func _input(event: InputEvent) -> void:
@@ -57,15 +74,14 @@ func _input(event: InputEvent) -> void:
 
 func press(finger: int, at: Vector2) -> void:
 	var all := pads()
-	for kind in all:
-		if at.distance_to(all[kind][0]) <= all[kind][1] * 1.15:
-			if kind == "gas" or kind == "brake":
-				_fingers[finger] = {"kind": kind, "from": at, "at": at}
-			else:
-				act.emit({"down": KEY_Q, "neutral": KEY_N, "up": KEY_E}[kind])
-			return
-	if at.x < size.x * 0.45 and at.y > 80.0:
-		_fingers[finger] = {"kind": "steer", "from": at, "at": at}
+	var gear := _under(at, "gear", all)
+	if gear != "":
+		act.emit({"down": KEY_Q, "neutral": KEY_N, "up": KEY_E}[gear])
+		return
+	for side in ["steer", "pedal"]:
+		if _under(at, side, all) != "":
+			_fingers[finger] = {"side": side, "at": at}
+			Input.vibrate_handheld(12)
 	_read()
 
 
@@ -73,11 +89,14 @@ func _read() -> void:
 	steer = 0.0
 	gas = 0.0
 	brake = 0.0
+	var all := pads()
 	for f in _fingers.values():
-		match f.kind:
-			"steer": steer = clampf((f.at.x - f.from.x) / FULL_LEAN, -1.0, 1.0)
+		match _under(f.at, f.side, all):
+			"left": steer -= 1.0
+			"right": steer += 1.0
 			"gas": gas = 1.0
 			"brake": brake = 1.0
+	steer = clampf(steer, -1.0, 1.0)
 	queue_redraw()
 
 
@@ -87,22 +106,29 @@ func _label(at: Vector2, text: String, height: int, colour := Color.WHITE) -> vo
 	draw_string(font, at + Vector2(-wide / 2.0, height * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, height, colour)
 
 
+func _arrow(at: Vector2, r: float, way: float, colour: Color) -> void:
+	var points := PackedVector2Array([at + Vector2(-way * r * 0.18, -r * 0.38), at + Vector2(way * r * 0.26, 0), at + Vector2(-way * r * 0.18, r * 0.38)])
+	draw_polyline(points, colour, r * 0.16, true)
+
+
 func _draw() -> void:
 	var all := pads()
 	for kind in all:
 		var at: Vector2 = all[kind][0]
-		var radius: float = all[kind][1]
-		var down: bool = (kind == "gas" and gas > 0.0) or (kind == "brake" and brake > 0.0)
-		draw_circle(at, radius, Color(ACCENT, 0.75) if down else PANEL)
-		draw_arc(at, radius, 0.0, TAU, 48, EDGE, 2.0, true)
-		_label(at, all[kind][2], 16 if radius > 40.0 else 22, Color.BLACK if down else Color.WHITE)
-	var centre := Vector2(100, size.y - 80)
-	for f in _fingers.values():
-		if f.kind == "steer":
-			centre = f.from
-	var track := Rect2(centre + Vector2(-FULL_LEAN, -5), Vector2(FULL_LEAN * 2.0, 10))
-	draw_rect(track, PANEL)
-	var knob := centre + Vector2(steer * FULL_LEAN, 0)
-	draw_circle(knob, 30.0, Color(ACCENT, 0.75) if steer != 0.0 else PANEL)
-	draw_arc(knob, 30.0, 0.0, TAU, 48, EDGE, 2.0, true)
-	_label(centre + Vector2(0, -48), "<  LEAN  >", 14)
+		var r: float = all[kind][1]
+		var down: bool = (kind == "gas" and gas > 0.0) or (kind == "brake" and brake > 0.0) \
+				or (kind == "left" and steer < 0.0) or (kind == "right" and steer > 0.0)
+		var tint := STOP if kind == "brake" else ACCENT
+		if down:
+			draw_circle(at, r * 1.14, Color(tint, 0.22), true, -1.0, true)
+		draw_circle(at, r, Color(tint, 0.85) if down else PANEL, true, -1.0, true)
+		draw_circle(at, r, tint if down or kind == "gas" or kind == "brake" else EDGE, false, 2.5, true)
+		var ink := Color(0.08, 0.06, 0.03) if down else Color.WHITE
+		match kind:
+			"left": _arrow(at, r, -1.0, ink)
+			"right": _arrow(at, r, 1.0, ink)
+			"gas": _label(at, "GAS", 20, ink)
+			"brake": _label(at, "BRAKE", 17, ink)
+			"down": _label(at, "-", 24, ink)
+			"neutral": _label(at, "N", 20, ink)
+			"up": _label(at, "+", 24, ink)

@@ -1,0 +1,58 @@
+<!-- added to index.html by tools/web_build.sh: the loading screen, and behaving like an app on a phone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0d1017">
+<style>
+html, body { background: #0d1017; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#status {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%231b2230' d='M0 500V330L260 150 430 290 640 90 900 320 1100 170 1350 330 1600 210V500z'/%3E%3Cpath fill='%23262f40' d='M0 500V420L300 280 560 410 820 250 1080 430 1320 310 1600 420V500z'/%3E%3C/svg%3E") bottom / 100% 55% no-repeat, linear-gradient(#0d1017, #33405a) !important;
+}
+#status-splash { display: none !important; }
+#status::before {
+	content: "HIMALAYAN 450"; position: absolute; top: 28%; left: 0; right: 0; text-align: center;
+	font: 700 clamp(26px, 6vw, 56px) system-ui, sans-serif; letter-spacing: .18em; color: #fff;
+}
+#status::after {
+	content: "Loading the bike and the road"; position: absolute; top: calc(28% + 4.5em); left: 0; right: 0;
+	text-align: center; font: 14px system-ui, sans-serif; color: #aab3c5;
+}
+#status-progress { width: min(360px, 70vw); height: 8px; bottom: auto !important; top: 52%; accent-color: #ffb840; }
+#home-tip {
+	position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 9; max-width: 90vw;
+	display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px;
+	background: rgba(13, 16, 23, .94); color: #fff; font: 14px system-ui, sans-serif;
+}
+#home-tip button { min-width: 48px; min-height: 40px; border: 0; border-radius: 8px; background: #ffb840; font-weight: 700; }
+</style>
+<script>
+(function () {
+	var phone = window.matchMedia("(pointer: coarse)").matches;
+	var installed = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
+	if (!phone || installed) return;
+	// Android: the first tap fills the screen and turns it sideways. It has to happen inside the tap.
+	document.addEventListener("touchend", function fill() {
+		var page = document.documentElement;
+		if (document.fullscreenElement || !page.requestFullscreen) return;
+		document.removeEventListener("touchend", fill, true);
+		page.requestFullscreen({ navigationUI: "hide" }).then(function () {
+			return screen.orientation.lock("landscape");
+		}).catch(function () {});
+	}, true);
+	// iPhone: a page cannot do that, a Home Screen app can
+	var seen = false;
+	try { seen = !!localStorage.getItem("home-tip"); } catch (e) {}
+	if (!/iPhone|iPod/.test(navigator.userAgent) || seen) return;
+	addEventListener("DOMContentLoaded", function () {
+		var tip = document.createElement("div");
+		tip.id = "home-tip";
+		tip.innerHTML = "<span>For full screen: tap Share, then <b>Add to Home Screen</b>.</span><button>OK</button>";
+		tip.querySelector("button").onclick = function () {
+			try { localStorage.setItem("home-tip", "1"); } catch (e) {}
+			tip.remove();
+		};
+		document.body.appendChild(tip);
+	});
+})();
+</script>

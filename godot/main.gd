@@ -66,6 +66,9 @@ var _notice: Label
 var hud := Control.new()  # everything flat, laid out in screen points
 var menu := preload("res://hud_menu.gd").new()
 var touch := preload("res://touch.gd").new()
+var assist := preload("res://assist.gd").new()
+var assisting := true  # the phone's steering help
+var perf: Label  # frame figures, asked for with ?perf=1
 var speedo := TextureRect.new()  # the round dash again, in the corner
 var on_phone := false
 var _points := 1.0  # screen pixels to a point
@@ -206,6 +209,12 @@ func _ready() -> void:
 	# the browser answers yes and no as 1 and 0
 	if args.has("--touch") or (OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches"))):
 		_use_touch()
+	if args.has("--perf") or (OS.has_feature("web") and bool(JavaScriptBridge.eval("location.search.includes('perf=1')"))):
+		perf = Label.new()
+		perf.position = Vector2(14, 10)
+		perf.add_theme_color_override("font_outline_color", Color.BLACK)
+		perf.add_theme_constant_override("outline_size", 6)
+		hud.add_child(perf)
 	# the keys, the first time only; not when a script is driving
 	if not on_phone and args.is_empty() and not _driven() and not FileAccess.file_exists("user://help_seen"):
 		menu.help.call_deferred()
@@ -233,7 +242,7 @@ func _draw_size() -> void:
 func _lay_hud() -> void:
 	var window := Vector2(get_window().size)
 	var logical := get_viewport().get_visible_rect().size
-	_points = 1.0 if OS.has_feature("web") else maxf(DisplayServer.screen_get_scale(), 1.0)
+	_points = maxf(DisplayServer.screen_get_scale(), 1.0)  # in a browser, its device pixel ratio
 	var points := window / _points
 	hud.scale = logical / points
 	hud.size = points
@@ -267,7 +276,13 @@ func _show_hud() -> void:
 	var side := clampf(points.y * 0.34, 115.0, 150.0) if on_phone else clampf(points.y * 0.3, 150.0, 280.0)
 	speedo.size = Vector2(side, side)
 	speedo.position = Vector2((points.x - side) / 2.0, points.y - side - 8.0) if on_phone else points - Vector2(side + 20.0, side + 20.0)
-	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry,
+	if perf != null and Engine.get_process_frames() % 15 == 0:
+		var fps := Engine.get_frames_per_second()
+		perf.text = "%d fps  %.1f ms\n%d draws  %dk triangles\n%d x %d at %.2f" % [fps, 1000.0 / maxf(fps, 1.0),
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0,
+				get_window().size.x, get_window().size.y, _points]
+	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry, "assist": assisting,
 			"garage": garage, "crashed": sim.crashed(), "upright": upright, "beside": list.size.x + 12.0 if list.visible else 0.0})
 
 
@@ -302,8 +317,6 @@ func _physics_process(delta: float) -> void:
 		gas = maxf(gas, touch.gas)
 		front = maxf(front, touch.brake * 0.8)
 		rear = maxf(rear, touch.brake)
-		if touch.steer != 0.0:
-			steer = touch.steer
 	if gas > 0.5 and menu.helping():
 		menu.close()
 	if demo != "":
@@ -313,7 +326,16 @@ func _physics_process(delta: float) -> void:
 		front = 0.6 if t > 14.0 else 0.0
 	# Keys are on or off; a hand is not.
 	throttle = move_toward(throttle, gas, delta * (3.0 if gas > throttle else 8.0))
-	lean = move_toward(lean, steer * MAX_LEAN, delta * 1.2)
+	# Under thumbs the bike holds the road by itself; keys and sticks lean it directly, as always.
+	var pose: Transform3D = sim.transforms()[0]
+	var wanted := steer * MAX_LEAN
+	if touch.visible and assisting and steer == 0.0 and demo == "":
+		wanted = assist.lean(pose, sim.telemetry().speed, touch.steer, delta)
+	else:
+		assist.line = clampf(pose.origin.x, -assist.REACH, assist.REACH)
+		if touch.visible and steer == 0.0:
+			wanted = touch.steer * MAX_LEAN * 0.6  # an arrow is all or nothing
+	lean = move_toward(lean, wanted, delta * 1.2)
 	var hold := Input.is_physical_key_pressed(KEY_F)
 	for pad in Input.get_connected_joypads():
 		hold = hold or Input.is_joy_button_pressed(pad, JOY_BUTTON_B)
@@ -377,6 +399,7 @@ func _act(key: int) -> void:
 		KEY_Q: sim.shift(false)
 		KEY_N: sim.neutral()
 		KEY_B: abs_rear = not abs_rear
+		KEY_J: assisting = not assisting
 		KEY_C: auto_shift = not auto_shift
 		KEY_R:
 			_restart()
@@ -395,6 +418,7 @@ func _restart() -> void:
 	sim.set_eco(eco)
 	rider.settle()
 	controls.reset()
+	assist.reset()
 
 
 # Outermost points of the bike, per body, in design axes: what touches the road first when it goes over.

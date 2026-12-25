@@ -4,14 +4,15 @@ config_version=5
 config/name="Himalayan 450 digital twin"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7")
+config/icon="res://icon.png"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.051, 0.063, 0.09, 1)
 
 [display]
 window/size/viewport_width=1600
 window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-; a retina browser would otherwise draw a 4K canvas and drop frames; the 3D is 1080 lines either way
-window/dpi/allow_hidpi.web=false
 
 [rendering]
 anti_aliasing/quality/msaa_3d=1
