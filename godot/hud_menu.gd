@@ -216,7 +216,7 @@ func show_state(state: Dictionary) -> void:
 	_turn.visible = state.upright
 	if _turn.visible:
 		move_child(_turn, -1)
-	var fallen: bool = state.crashed and not state.garage
+	var fallen: bool = state.crashed and not state.garage and not is_open()  # or it covers the menu
 	if fallen != _crash.visible:
 		_crash.visible = fallen
 		_layout()

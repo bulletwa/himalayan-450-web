@@ -13,3 +13,4 @@ __pycache__/
 /godot/packed/
 /research/references/
 physics-test/*.wasm
+node_modules/
