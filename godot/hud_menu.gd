@@ -48,7 +48,7 @@ func _ready() -> void:
 	_bar.offset_bottom = -12
 	_menu = _card()
 	_grid = GridContainer.new()
-	for entry in [[KEY_J, "Steering assist"], [KEY_R, "Restart"], [KEY_V, "Camera"], [KEY_M, "Ride mode"], [KEY_B, "Rear ABS"], [KEY_C, "Auto shift"],
+	for entry in [[KEY_R, "Restart"], [KEY_V, "Camera"], [KEY_M, "Ride mode"], [KEY_B, "Rear ABS"], [KEY_C, "Auto shift"],
 			[KEY_1, "Preload"], [KEY_T, "Telemetry"], [KEY_H, "Rider"], [KEY_SLASH, "Help"], [KEY_G, "Garage"]]:
 		var key: int = entry[0]
 		var button := _button(entry[1], _choose.bind(key))
@@ -139,7 +139,7 @@ func _build_help() -> void:
 	if touch:
 		box.add_child(_heading("How to ride"))
 		var text := Label.new()
-		text.text = "The bike holds the road by itself.\nLeft thumb: the arrows move it across.\nRight thumb: hold GAS or BRAKE.\nGears change by themselves.\nTo ride off the road, turn steering assist off in the menu."
+		text.text = "Left thumb: hold an arrow to lean.\nLet go to stand the bike up.\nRight thumb: hold GAS or BRAKE.\nGears change by themselves."
 		box.add_child(text)
 	else:
 		var columns := HBoxContainer.new()
@@ -205,8 +205,6 @@ func _choose(key: int) -> void:
 func show_state(state: Dictionary) -> void:
 	_preload = state.preload
 	_grid.columns = 3 if touch else 2  # short and wide on a phone, so that buttons keep their size
-	_labels[KEY_J].visible = touch
-	_labels[KEY_J].text = "Steering assist: %s" % ("on" if state.assist else "off")
 	if touch and _menu_button.custom_minimum_size.y < 48.0:
 		_menu_button.custom_minimum_size = Vector2(76, 48)
 		_layout()

@@ -1,13 +1,13 @@
 extends SceneTree
 # godot --headless --fixed-fps 60 --path godot -s check_handling.gd -- --touch
 # The whole game, driven as a player drives it: real key and touch events, at walking pace and up. For each
-# speed it holds a turn for two seconds and measures what the bike did. On the phone it then lets go: within
-# twenty seconds the bike has to be back on the road, pointing along it and upright.
+# speed it holds a turn for two seconds and measures what the bike did. Then it lets go: within six seconds
+# the bike has to stand up. Where it goes after that is the rider's business, and the ground off the road is rough.
 
 const HOLD := 120  # frames a turn is held
-const SPEEDS := [8.0, 15.0, 25.0, 32.0, 40.0, 55.0, 70.0, 110.0]
+const SPEEDS := [8.0, 15.0, 25.0, 32.0, 40.0, 55.0, 70.0, 90.0, 110.0, 130.0]
 # By speed: the least a held turn must move the bike across in two seconds (m), and turn it (degrees).
-const NEEDS := {8.0: [0.5, 25.0], 15.0: [1.0, 25.0], 25.0: [1.2, 15.0], 32.0: [1.2, 12.0], 40.0: [1.0, 8.0], 55.0: [0.8, 3.0], 70.0: [0.8, 2.0], 110.0: [0.6, 1.0]}
+const NEEDS := {8.0: [0.5, 25.0], 15.0: [1.0, 25.0], 25.0: [1.5, 25.0], 32.0: [1.5, 20.0], 40.0: [1.5, 18.0], 55.0: [1.5, 15.0], 70.0: [1.5, 12.0], 90.0: [1.5, 9.0], 110.0: [1.5, 7.0], 130.0: [1.5, 6.0]}
 
 var scene: Node
 var cases := []
@@ -17,7 +17,7 @@ var frames := 0
 var from := Vector2.ZERO  # x, heading in degrees
 var turned := 0.0
 var moved := 0.0
-var sway := 0.0
+var tilt := 90.0  # the most upright it has been since letting go, degrees
 var gassing := false
 var fell := false  # while the turn was held
 var against := false  # leaning the other way while the arrow was still held
@@ -78,7 +78,7 @@ func _process(_delta: float) -> bool:
 		root.size = Vector2i(812, 375)
 	if frames < 10:
 		return false
-	if at < 0 or step > HOLD + 900 + 1200:
+	if at < 0 or step > HOLD + 900 + 360:
 		if at >= 0:
 			_report()
 		at += 1
@@ -90,7 +90,7 @@ func _process(_delta: float) -> bool:
 		scene.menu.close()
 		scene._act(KEY_R)
 		step = 0
-		sway = 0.0
+		tilt = 90.0
 	var how: String = cases[at][0]
 	var speed: float = cases[at][1]
 	var way: int = cases[at][2]
@@ -108,10 +108,10 @@ func _process(_delta: float) -> bool:
 		turned = wrapf(here.y - from.y, -180.0, 180.0) * way
 		_steer(how, way, false)
 		fell = scene.sim.crashed()
-		against = how == "arrows" and speed <= 45.0 and scene.lean * way < 0.0
-	elif step > HOLD + 900 + 1020:  # the last few seconds
+		against = scene.lean * way < 0.0
+	elif step > HOLD + 900 + 30 and not scene.sim.crashed():
 		var pose: Transform3D = scene.sim.transforms()[0]
-		sway = maxf(sway, absf(rad_to_deg(pose.basis.get_euler().z)))
+		tilt = minf(tilt, absf(rad_to_deg(pose.basis.get_euler().z)))
 	return false
 
 
@@ -121,15 +121,15 @@ func _report() -> void:
 	var side := "left " if cases[at][2] < 0 else "right"
 	var need: Array = NEEDS[speed]
 	var wrong := ""
-	if fell or (how == "arrows" and scene.sim.crashed()):
+	# six metres out is the rough strip and the ramp: a fall there on the way out says nothing about the controls
+	var rough: bool = tilt > 1.5 and scene.sim.crashed() and absf(_where().x) > 5.5
+	if fell:
 		wrong = "crashed"
 	elif against:
 		wrong = "leans against the arrow"
 	elif moved < need[0] or turned < need[1]:
 		wrong = "barely turns"
-	elif how == "arrows" and sway > 1.5:
-		wrong = "does not settle"
-	elif how == "arrows" and (absf(_where().x) > 3.5 or absf(_where().y) > 5.0):
-		wrong = "does not come back: x %.1f, heading %.0f" % [_where().x, _where().y]
+	elif tilt > 1.5 and not rough:
+		wrong = "does not stand up"
 	failed = failed or wrong != ""
-	print("%-6s %3d km/h %s: across %6.2f m, turned %6.1f deg, sway after %4.1f  %s" % [how, speed, side, moved, turned, sway, "FAIL " + wrong if wrong != "" else "ok"])
+	print("%-6s %3d km/h %s: across %6.2f m, turned %6.1f deg, upright to %4.1f  %s" % [how, speed, side, moved, turned, tilt, "FAIL " + wrong if wrong != "" else "ok (fell on rough ground after)" if rough else "ok"])

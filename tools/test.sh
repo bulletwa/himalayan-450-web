@@ -36,7 +36,6 @@ game parts 200 check.gd
 game ride 200 check_ride.gd
 game sound 200 check_sound.gd
 game touch 200 check_touch.gd -- --touch
-game assist 400 check_assist.gd
 game handling 900 check_handling.gd -- --touch
 if [ "${1:-}" != "--quick" ]; then
   if step build 900 bash "$W/tools/web_build.sh"; then

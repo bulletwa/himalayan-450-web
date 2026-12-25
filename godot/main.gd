@@ -66,8 +66,6 @@ var _notice: Label
 var hud := Control.new()  # everything flat, laid out in screen points
 var menu := preload("res://hud_menu.gd").new()
 var touch := preload("res://touch.gd").new()
-var assist := preload("res://assist.gd").new()
-var assisting := true  # the phone's steering help
 var perf: Label  # frame figures, asked for with ?perf=1
 var speedo := TextureRect.new()  # the round dash again, in the corner
 var on_phone := false
@@ -286,7 +284,7 @@ func _show_hud() -> void:
 		var pose: Transform3D = sim.transforms()[0]
 		JavaScriptBridge.eval("window.bike = {x: %f, z: %f, heading: %f, speed: %f, crashed: %s}" % [pose.origin.x, pose.origin.z,
 				rad_to_deg(atan2(-pose.basis.z.x, pose.basis.z.z)), sim.telemetry().speed, "true" if sim.crashed() else "false"])
-	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry, "assist": assisting,
+	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry,
 			"garage": garage, "crashed": sim.crashed(), "upright": upright, "beside": list.size.x + 12.0 if list.visible else 0.0})
 
 
@@ -330,15 +328,9 @@ func _physics_process(delta: float) -> void:
 		front = 0.6 if t > 14.0 else 0.0
 	# Keys are on or off; a hand is not.
 	throttle = move_toward(throttle, gas, delta * (3.0 if gas > throttle else 8.0))
-	# Under thumbs the bike holds the road by itself; keys and sticks lean it directly, as always.
-	var pose: Transform3D = sim.transforms()[0]
 	var wanted := steer * MAX_LEAN
-	if touch.visible and assisting and steer == 0.0 and demo == "":
-		wanted = assist.lean(pose, sim.telemetry().speed, touch.steer, delta)
-	else:
-		assist.line = clampf(pose.origin.x, -assist.REACH, assist.REACH)
-		if touch.visible and steer == 0.0:
-			wanted = touch.steer * MAX_LEAN * 0.6  # an arrow is all or nothing
+	if touch.visible and steer == 0.0:
+		wanted = touch.steer * MAX_LEAN * 0.6  # an arrow is all or nothing, so it leans less than a key
 	lean = move_toward(lean, wanted, delta * 1.2)
 	var hold := Input.is_physical_key_pressed(KEY_F)
 	for pad in Input.get_connected_joypads():
@@ -403,7 +395,6 @@ func _act(key: int) -> void:
 		KEY_Q: sim.shift(false)
 		KEY_N: sim.neutral()
 		KEY_B: abs_rear = not abs_rear
-		KEY_J: assisting = not assisting
 		KEY_C: auto_shift = not auto_shift
 		KEY_R:
 			_restart()
@@ -422,7 +413,6 @@ func _restart() -> void:
 	sim.set_eco(eco)
 	rider.settle()
 	controls.reset()
-	assist.reset()
 
 
 # Outermost points of the bike, per body, in design axes: what touches the road first when it goes over.

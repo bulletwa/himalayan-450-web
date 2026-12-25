@@ -50,7 +50,7 @@ func _process(_delta: float) -> bool:
 			_slide(0, touch.pads().right[0])
 			_expect(touch.steer == 1.0, "a thumb slides from one arrow to the other")
 		120:
-			_expect(scene.throttle > 0.9 and scene.assist.line > 0.5 and scene.lean > 0.01, "they reach the bike: %.2f %.2f %.2f" % [scene.throttle, scene.assist.line, scene.lean])
+			_expect(scene.throttle > 0.9 and scene.lean > 0.4, "they reach the bike: %.2f %.2f" % [scene.throttle, scene.lean])
 			_finger(1, touch.pads().gas[0], false)
 			_expect(touch.gas == 0.0 and touch.steer == 1.0, "one thumb off leaves the other")
 			_finger(0, Vector2.ZERO, false)
@@ -60,8 +60,6 @@ func _process(_delta: float) -> bool:
 			_slide(2, touch.pads().gas[0])
 			_expect(touch.gas == 1.0 and touch.brake == 0.0, "a thumb slides from brake to gas")
 			_finger(2, Vector2.ZERO, false)
-			scene.menu.act.emit(KEY_J)
-			_expect(not scene.assisting, "the menu turns the steering help off")
 			scene.menu.act.emit(KEY_T)
 			_expect(scene.dash.telemetry, "the menu turns the figures on")
 			scene.menu.act.emit(KEY_C)

@@ -40,7 +40,15 @@ const bike = page => page.evaluate(() => window.bike);
 async function atSpeed(page, gas, speed, during) {
   let on = false;
   const set = async down => { if (down !== on) { on = down; await gas(down); } };
-  const until = async (done) => { while (!(await done())) { await set((await bike(page)).speed < speed); await page.waitForTimeout(100); } };
+  const giveUp = Date.now() + 60000;
+  const until = async (done) => {
+    while (!(await done())) {
+      const now = await bike(page);
+      if (now.crashed || Date.now() > giveUp) throw new Error(`never got to ${speed} km/h: ${JSON.stringify(now)}`);
+      await set(now.speed < speed);
+      await page.waitForTimeout(100);
+    }
+  };
   await until(async () => (await bike(page)).speed >= speed);
   const end = Date.now() + during.ms;
   await during.start();
@@ -80,9 +88,11 @@ async function atSpeed(page, gas, speed, during) {
       // start again from the middle of the road
       await phone.page.touchscreen.tap(758, 38);
       await phone.page.waitForTimeout(500);
-      await phone.page.touchscreen.tap(406, 72);  // Restart
+      await phone.page.touchscreen.tap(228, 72);  // Restart
       await phone.page.waitForTimeout(1500);
       held.clear();
+      const again = await bike(phone.page);
+      expect(Math.abs(again.x) < 0.5 && Math.abs(again.z) < 3 && again.speed < 3, 'Menu, then Restart, puts the bike back at the start');
     }
     expect(phone.errors.length === 0, `no errors ${phone.errors.join(' | ')}`);
     await phone.context.close();
