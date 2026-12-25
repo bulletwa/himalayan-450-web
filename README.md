@@ -37,6 +37,12 @@ Browser-based 3D motorcycle simulator and digital twin powered by a custom **Rus
 
 Gamepad support is included (left stick steer, RT throttle, LT front brake, A rear brake, B clutch, LB/RB shift, X neutral, Start restart).
 
+`T` shows telemetry, `?` opens an on-screen key guide, and the **Menu** button holds the same actions.
+
+### On a phone
+
+Hold it sideways. Slide your left thumb to lean, and hold **GAS** or **BRAKE** with your right. Gear buttons appear when auto shift is turned off in the menu.
+
 ### Garage mode
 
 | Key / Input | Action |

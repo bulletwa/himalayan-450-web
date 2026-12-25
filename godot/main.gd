@@ -63,6 +63,12 @@ var ride_bike: Parts
 var garage_bike: Parts
 var _full_path := "res://assets/full.scn"  # a browser build leaves it beside the page instead
 var _notice: Label
+var hud := Control.new()  # everything flat, laid out in screen points
+var menu := preload("res://hud_menu.gd").new()
+var touch := preload("res://touch.gd").new()
+var speedo := TextureRect.new()  # the round dash again, in the corner
+var on_phone := false
+var _points := 1.0  # screen pixels to a point
 
 
 # The full bike is 61 MB that only the garage needs: fetched the first time somebody goes there. The browser
@@ -148,6 +154,7 @@ func _ready() -> void:
 	if model != null:
 		mirrors.build(model.items, outdoor_env)
 		controls.build(model.items)
+		cluster.picture(self)  # the viewport is main's own, whichever bike is out
 		if cluster.build(model.items):
 			cluster.sharpen(face)
 	view.reset()  # the camera starts with the garage's angle otherwise
@@ -157,18 +164,30 @@ func _ready() -> void:
 	blur.add_child(face)  # over the blur, which would soften it
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	layer.add_child(hud)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speedo.texture = cluster.picture(self)
+	speedo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	speedo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(speedo)
 	dash = preload("res://dash.gd").new()
 	dash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dash.mouse_filter = Control.MOUSE_FILTER_IGNORE  # or the overlay eats clicks and drags meant for the garage
-	layer.add_child(dash)
+	hud.add_child(dash)
 	list = PartList.new()
 	list.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	list.offset_left = -520
 	list.offset_right = -12
 	list.offset_top = 12
-	list.offset_bottom = -52
 	list.visible = false
-	layer.add_child(list)
+	hud.add_child(touch)
+	touch.set_anchors_preset(Control.PRESET_FULL_RECT)
+	touch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch.act.connect(_act)
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.has_garage = model != null
+	hud.add_child(menu)
+	menu.act.connect(_act)
+	hud.add_child(list)
 	if model != null:
 		if not baked:
 			list.load_parts(model.items, model.price)
@@ -184,12 +203,20 @@ func _ready() -> void:
 	_place(0.0, true)
 	get_window().size_changed.connect(_draw_size)
 	_draw_size()
+	# the browser answers yes and no as 1 and 0
+	if args.has("--touch") or (OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches"))):
+		_use_touch()
+	# the keys, the first time only; not when a script is driving
+	if not on_phone and args.is_empty() and not _driven() and not FileAccess.file_exists("user://help_seen"):
+		menu.help.call_deferred()
+		FileAccess.open("user://help_seen", FileAccess.WRITE)
 
 
 # The 3D picture is drawn at no more than 1080 lines and scaled up to the window; the instruments and
 # lettering laid over it stay at the window's own size. Scaling up builds on the frames before: from one
 # frame alone the lettering on the switches breaks up. It smooths edges itself and does not take MSAA.
 func _draw_size() -> void:
+	_lay_hud()
 	var share := minf(1.0, 1080.0 / get_window().size.y)
 	var view_port := get_viewport()
 	# a browser has only the Compatibility renderer: no MetalFX, so plain scaling and MSAA
@@ -202,9 +229,52 @@ func _draw_size() -> void:
 		model.small_shadows(garage)
 
 
+# The flat layer is drawn in screen points, so that buttons and words are the same size on any screen.
+func _lay_hud() -> void:
+	var window := Vector2(get_window().size)
+	var logical := get_viewport().get_visible_rect().size
+	_points = 1.0 if OS.has_feature("web") else maxf(DisplayServer.screen_get_scale(), 1.0)
+	var points := window / _points
+	hud.scale = logical / points
+	hud.size = points
+	if list != null:
+		list.offset_left = -minf(420.0, points.x * 0.55)
+		list.offset_bottom = -12.0
+
+
+# Run by a test or recording script, or without a screen.
+func _driven() -> bool:
+	return DisplayServer.get_name() == "headless" or OS.get_cmdline_args().has("-s") or OS.get_cmdline_args().has("--script")
+
+
+func _use_touch() -> void:
+	on_phone = true
+	menu.touch = true
+
+
+func _upright() -> bool:
+	return on_phone and get_window().size.y > get_window().size.x
+
+
+# Which flat pieces are up, and where the dash sits.
+func _show_hud() -> void:
+	var points := hud.size
+	var upright := _upright()
+	touch.visible = on_phone and not garage and not upright and not menu.is_open() and not sim.crashed()
+	touch.manual = not auto_shift
+	touch.queue_redraw()
+	speedo.visible = not garage and not _in_helmet() and not upright
+	var side := clampf(points.y * 0.34, 115.0, 150.0) if on_phone else clampf(points.y * 0.3, 150.0, 280.0)
+	speedo.size = Vector2(side, side)
+	speedo.position = Vector2((points.x - side) / 2.0, points.y - side - 8.0) if on_phone else points - Vector2(side + 20.0, side + 20.0)
+	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry,
+			"garage": garage, "crashed": sim.crashed(), "upright": upright, "beside": list.size.x + 12.0 if list.visible else 0.0})
+
+
 func _physics_process(delta: float) -> void:
 	_process_fetch()
-	if garage:
+	_show_hud()
+	if garage or _upright():
 		return
 	var gas := Input.get_action_strength("ui_up")
 	var front := 0.0
@@ -228,6 +298,14 @@ func _physics_process(delta: float) -> void:
 		front = maxf(front, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT))
 		if Input.is_joy_button_pressed(pad, JOY_BUTTON_A):
 			rear = 1.0
+	if touch.visible:
+		gas = maxf(gas, touch.gas)
+		front = maxf(front, touch.brake * 0.8)
+		rear = maxf(rear, touch.brake)
+		if touch.steer != 0.0:
+			steer = touch.steer
+	if gas > 0.5 and menu.helping():
+		menu.close()
 	if demo != "":
 		var t: float = sim.telemetry().time
 		gas = 0.6 if t < 14.0 else 0.0
@@ -250,6 +328,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and not on_phone:
+		_use_touch()
 	var clicked := view.input(event, camera)
 	if garage and clicked != "":
 		list.search.release_focus()
@@ -261,9 +341,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := 0
 	if event is InputEventKey and event.pressed and not event.echo:
 		key = event.physical_keycode
+		if event.unicode == 63:  # "?" wherever the layout puts it
+			key = KEY_SLASH
 	elif event is InputEventJoypadButton and event.pressed:
 		key = {JOY_BUTTON_RIGHT_SHOULDER: KEY_E, JOY_BUTTON_LEFT_SHOULDER: KEY_Q, JOY_BUTTON_START: KEY_R, JOY_BUTTON_X: KEY_N}.get(event.button_index, 0)
+	if key != 0:
+		_act(key)
+
+
+# What a key, a pad button or a button on the screen does.
+func _act(key: int) -> void:
 	match key:
+		KEY_ESCAPE:
+			menu.close()
+			return
+		KEY_SLASH, KEY_F1:
+			menu.help()
+			return
 		KEY_G:
 			if model != null:
 				_set_garage(not garage)
@@ -286,6 +380,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_C: auto_shift = not auto_shift
 		KEY_R:
 			_restart()
+		KEY_T: dash.telemetry = not dash.telemetry
 		KEY_M:
 			eco = not eco
 			sim.set_eco(eco)

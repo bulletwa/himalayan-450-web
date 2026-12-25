@@ -17,6 +17,9 @@ var garage := false
 var centre_shift := 0.0  # part of the screen's width the garage view moves left, clear of the parts list
 
 
+var _fingers := {}
+
+
 func reset() -> void:
 	var start: Array = GARAGE if garage else RIDING[PRESETS[preset]]
 	orbit = Vector2(start[0], start[1])
@@ -36,6 +39,25 @@ func next_preset() -> void:
 
 # Returns "pick" for a click that did not drag, "focus" for a double click.
 func input(event: InputEvent, camera: Camera3D) -> String:
+	# Two fingers pinch. A finger also arrives as a mouse, which must not turn the view while riding.
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_fingers[event.index] = event.position
+		else:
+			_fingers.erase(event.index)
+		return ""
+	if event is InputEventScreenDrag:
+		if garage and _fingers.size() == 2 and _fingers.has(event.index):
+			var other: Vector2 = _fingers[_fingers.keys()[0] if _fingers.keys()[1] == event.index else _fingers.keys()[1]]
+			var before: float = other.distance_to(_fingers[event.index])
+			var now: float = other.distance_to(event.position)
+			if now > 1.0:
+				_zoom(before / now)
+		_fingers[event.index] = event.position
+		return ""
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION and (not garage or _fingers.size() > 1):
+		press_at = Vector2(INF, INF)
+		return ""
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_zoom(0.9)

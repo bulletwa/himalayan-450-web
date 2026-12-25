@@ -21,6 +21,21 @@ var _data := {}
 var _checked := false  # the anti-lock lamp goes out once the bike has passed 5 km/h
 var _time := 0.0
 var _screen: MeshInstance3D  # the glass on the model
+var _view: SubViewport
+
+
+# The screen as a flat picture, for the corner of the window as well as for the bike. `parent` keeps it.
+func picture(parent: Node) -> Texture2D:
+	if _view == null:
+		_view = SubViewport.new()
+		_view.size = Vector2i(SIZE, SIZE)
+		_view.transparent_bg = true
+		_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_view.msaa_2d = Viewport.MSAA_4X
+		parent.add_child(_view)
+		size = Vector2(SIZE, SIZE)
+		_view.add_child(self)
+	return _view.get_texture()
 
 
 # Puts the screen on the model; false if the model has no instrument.
@@ -33,19 +48,12 @@ func build(items: Array[Dictionary]) -> bool:
 			home = entry.node
 	if home == null:
 		return false
-	var view := SubViewport.new()
-	view.size = Vector2i(SIZE, SIZE)
-	view.transparent_bg = true
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	view.msaa_2d = Viewport.MSAA_4X
-	home.add_child(view)
-	size = Vector2(SIZE, SIZE)
-	view.add_child(self)
+	picture(home)
 
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	glass.albedo_texture = view.get_texture()
+	glass.albedo_texture = _view.get_texture()
 	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * RADIUS * 2.0
