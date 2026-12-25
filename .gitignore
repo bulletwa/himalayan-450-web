@@ -14,3 +14,4 @@ __pycache__/
 /research/references/
 physics-test/*.wasm
 node_modules/
+test-results/

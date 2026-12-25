@@ -76,12 +76,15 @@ On Android the first tap fills the screen. On an iPhone, use **Share > Add to Ho
 
 ## Running Tests
 
-The physics core builds and tests independently of Godot:
-
 ```bash
-cd sim
-cargo test
+npm test              # everything: physics, the game without a screen, the web build, then that build in a browser
+tools/test.sh --quick # without the build and the browser
 ```
+
+It needs the private assets, so it runs on your own machine. The handling check (`godot/check_handling.gd`)
+drives the real game with key and touch events from walking pace to 110 km/h and fails if the bike barely
+turns, leans against the arrow, crashes or does not come back to the road. `tools/e2e.js` then steers the
+built site in Chrome on an emulated phone. Logs and screenshots land in `test-results/`.
 
 ## Building the Web Version
 

@@ -52,14 +52,17 @@ func _process(_delta: float) -> bool:
 		_expect(sway < 0.5, "%d km/h rides straight, without weaving: %.2f degrees" % [speed, sway])
 		var x: float = sim.transforms()[0].origin.x
 		_expect(not sim.crashed() and absf(x - 2.5) < 0.4 and widest < 3.6, "%d km/h settles on its line: at %.2f, widest %.2f" % [speed, x, widest])
-		widest = _ride(assist, lean, 3.0, speed, -1.0)
-		widest = maxf(widest, _ride(assist, lean, 8.0, speed, 0.0))
-		var left: float = sim.transforms()[0].origin.x
-		_expect(not sim.crashed() and left < x - 2.0 and widest < 3.9, "%d km/h left arrow moves it left: %.2f to %.2f, widest %.2f" % [speed, x, left, widest])
-		widest = _ride(assist, lean, 12.0, speed, 1.0)
-		var right: float = sim.transforms()[0].origin.x
-		_expect(not sim.crashed() and right > 2.2 and widest < 4.0, "%d km/h right arrow held stays on the road: %.2f, widest %.2f" % [speed, right, widest])
-		print("%3d km/h: settled %.2f, after left %.2f, held right %.2f" % [speed, x, left, right])
+		var line := ""
+		if speed >= 70.0:  # slower than this an arrow steers the bike itself: check_handling.gd covers that
+			widest = _ride(assist, lean, 3.0, speed, -1.0)
+			widest = maxf(widest, _ride(assist, lean, 8.0, speed, 0.0))
+			var left: float = sim.transforms()[0].origin.x
+			_expect(not sim.crashed() and left < x - 2.0 and widest < 3.9, "%d km/h left arrow moves it left: %.2f to %.2f, widest %.2f" % [speed, x, left, widest])
+			widest = _ride(assist, lean, 12.0, speed, 1.0)
+			var right: float = sim.transforms()[0].origin.x
+			_expect(not sim.crashed() and right > 2.2 and widest < 4.0, "%d km/h right arrow held stays on the road: %.2f, widest %.2f" % [speed, right, widest])
+			line = ", after left %.2f, held right %.2f" % [left, right]
+		print("%3d km/h: settled %.2f%s" % [speed, x, line])
 	print("assist checks ", "FAILED" if failed else "passed")
 	quit(1 if failed else 0)
 	return true

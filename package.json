@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "playwright": "^1.66.1"
+  },
+  "scripts": {
+    "test": "bash tools/test.sh"
   }
 }

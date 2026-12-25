@@ -282,6 +282,10 @@ func _show_hud() -> void:
 				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0,
 				get_window().size.x, get_window().size.y, _points]
+	if perf != null and OS.has_feature("web"):  # where the bike is, for tools/e2e.js to read
+		var pose: Transform3D = sim.transforms()[0]
+		JavaScriptBridge.eval("window.bike = {x: %f, z: %f, heading: %f, speed: %f, crashed: %s}" % [pose.origin.x, pose.origin.z,
+				rad_to_deg(atan2(-pose.basis.z.x, pose.basis.z.z)), sim.telemetry().speed, "true" if sim.crashed() else "false"])
 	menu.show_state({"abs": abs_rear, "auto": auto_shift, "eco": eco, "preload": preload_notch, "telemetry": dash.telemetry, "assist": assisting,
 			"garage": garage, "crashed": sim.crashed(), "upright": upright, "beside": list.size.x + 12.0 if list.visible else 0.0})
 
