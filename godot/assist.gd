@@ -22,6 +22,9 @@ func lean(pose: Transform3D, speed: float, arrows: float, delta: float) -> float
 	if arrows != 0.0:
 		# never far ahead of the bike, or it goes on crossing after the arrow is let go
 		line = clampf(clampf(line + arrows * ACROSS * delta, x - 1.6, x + 1.6), -REACH, REACH)
-	var ahead := maxf(9.0, v * 1.3)  # aim at the line this far up the road
-	var turn := wrapf(atan2(line - x, ahead) - heading, -PI, PI) * 1.4  # rad/s wanted
+	# Aim at the line far up the road, and the faster the gentler: the bike answers a lean late, and asking
+	# briskly at speed made it weave. Only while an arrow is held is it brisker, to be felt under the thumb.
+	var held := absf(arrows)
+	var ahead := maxf(9.0, v * (2.5 - held))  # m
+	var turn := wrapf(atan2(line - x, ahead) - heading, -PI, PI) * minf(1.0, (10.0 + 30.0 * held) / maxf(v, 1.0))  # rad/s wanted
 	return clampf(atan(v * turn / 9.81), -MOST, MOST) * smoothstep(1.5, 4.0, v)

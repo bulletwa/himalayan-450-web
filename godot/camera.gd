@@ -7,7 +7,7 @@ const PRESETS := ["chase", "side", "front", "handlebar"]
 const RIDING := {"chase": [0.3, 0.2, 3.6], "side": [1.5708, 0.02, 2.8], "front": [2.7, 0.12, 3.0], "handlebar": [0.0, -0.42, 0.0]}
 const GARAGE := [1.35, 0.12, 4.0]
 
-var preset := 0
+var preset := 3  # ride off seeing through the rider's eyes
 var orbit := Vector2(GARAGE[0], GARAGE[1])  # yaw, pitch
 var reach: float = GARAGE[2]
 var pan := Vector3.ZERO  # how far the view has been slid off the bike

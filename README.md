@@ -29,7 +29,7 @@ Browser-based 3D motorcycle simulator and digital twin powered by a custom **Rus
 | `B` | Toggle rear ABS |
 | `M` | Toggle ECO / Performance mode |
 | `1`–`6` | Rear preload notch (restarts) |
-| `V` | Cycle camera view |
+| `V` | Cycle camera view (it starts from the rider's eyes) |
 | Drag / Scroll / `Z` | Look / zoom / reset view |
 | `H` | Show / hide rider |
 | `R` | Restart |

@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 			root.size = Vector2i(812, 375)  # a phone on its side; headless starts tiny
 		10:
 			_expect(scene.on_phone and touch.visible, "the pads are up")
-			_expect(scene.speedo.visible, "the dash is up")
+			_expect(not scene.speedo.visible, "it starts from the saddle, with no flat dash")
 			_expect(not scene.dash.telemetry, "no figures until asked for")
 			_finger(0, touch.pads().left[0])
 			_finger(1, touch.pads().gas[0])
@@ -68,10 +68,8 @@ func _process(_delta: float) -> bool:
 		125:
 			_expect(not scene.auto_shift and touch.pads().has("up"), "gear pads with auto shift off")
 			scene.menu.act.emit(KEY_V)
-			scene.menu.act.emit(KEY_V)
-			scene.menu.act.emit(KEY_V)
 		130:
-			_expect(not scene.speedo.visible, "no flat dash from the saddle")
+			_expect(scene.speedo.visible, "the dash is up seen from behind")
 			print("touch checks failed" if failed else "touch checks passed")
 			quit(1 if failed else 0)
 	return false

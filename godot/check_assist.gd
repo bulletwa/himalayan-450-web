@@ -38,13 +38,18 @@ func _process(_delta: float) -> bool:
 	frames += 1
 	if frames < 3:
 		return false
-	for speed: float in [15.0, 40.0, 70.0, 110.0]:
+	for speed: float in [15.0, 40.0, 70.0, 110.0, 130.0, 155.0]:
 		sim.reset(3)
 		var assist := Assist.new()
 		var lean := [0.0]
 		_ride(assist, lean, 8.0, speed, 0.0)
 		assist.line = 2.5
-		var widest := _ride(assist, lean, 10.0, speed, 0.0)
+		var widest := _ride(assist, lean, 16.0, speed, 0.0)
+		var sway := 0.0
+		for i in 360:
+			_ride(assist, lean, DT, speed, 0.0)
+			sway = maxf(sway, absf(rad_to_deg(sim.transforms()[0].basis.get_euler().z)))
+		_expect(sway < 0.5, "%d km/h rides straight, without weaving: %.2f degrees" % [speed, sway])
 		var x: float = sim.transforms()[0].origin.x
 		_expect(not sim.crashed() and absf(x - 2.5) < 0.4 and widest < 3.6, "%d km/h settles on its line: at %.2f, widest %.2f" % [speed, x, widest])
 		widest = _ride(assist, lean, 3.0, speed, -1.0)
