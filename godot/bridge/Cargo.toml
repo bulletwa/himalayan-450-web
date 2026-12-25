@@ -1,0 +1,17 @@
+[package]
+name = "himalayan-godot"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# 0.5.5: 0.5.6 does not compile for 32-bit (its Variant fast path assumes 8-byte alignment).
+# api-custom: the engine's interface is read from the Godot app named by GODOT4_BIN, needed for the web.
+# Web build (emsdk 4.0.20, as Godot 4.7 itself; source its emsdk_env.sh, nightly Rust on PATH):
+#   cargo build --release -Zbuild-std=std,panic_abort --target wasm32-unknown-emscripten
+godot = { version = "=0.5.5", features = ["api-custom", "experimental-wasm", "experimental-wasm-nothreads", "lazy-function-tables"] }
+himalayan-sim = { path = "../../sim" }
+nalgebra = "0.33"

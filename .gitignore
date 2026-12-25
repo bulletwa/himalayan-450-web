@@ -1,0 +1,15 @@
+# build output, downloaded assets and local files
+target/
+.godot/
+__pycache__/
+.DS_Store
+*.orig
+/site/
+/preview/
+/templates/
+/physics-page/
+/physics-test/*.dylib
+/godot/assets/
+/godot/packed/
+/research/references/
+physics-test/*.wasm

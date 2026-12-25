@@ -1,0 +1,46 @@
+# Clutch, gearbox and final drive
+
+[ratios]
+primary = { value = 2.028, unit = "-", source = "official" }
+gear_1 = { value = 3.083, unit = "-", source = "official" }
+gear_2 = { value = 2.059, unit = "-", source = "official" }
+gear_3 = { value = 1.6, unit = "-", source = "official" }
+gear_4 = { value = 1.286, unit = "-", source = "official" }
+gear_5 = { value = 1.087, unit = "-", source = "official" }
+gear_6 = { value = 0.958, unit = "-", source = "official" }
+final = { value = 3.133, unit = "-", source = "official" }
+
+[teeth]
+primary_driven = { value = 73, unit = "-", source = "derived", note = "reproduces ratio; multiples also fit" }
+primary_drive = { value = 36, unit = "-", source = "derived" }
+gear_1_driven = { value = 37, unit = "-", source = "derived" }
+gear_1_drive = { value = 12, unit = "-", source = "derived" }
+gear_2_driven = { value = 35, unit = "-", source = "derived" }
+gear_2_drive = { value = 17, unit = "-", source = "derived" }
+gear_3_driven = { value = 32, unit = "-", source = "derived" }
+gear_3_drive = { value = 20, unit = "-", source = "derived" }
+gear_4_driven = { value = 27, unit = "-", source = "derived" }
+gear_4_drive = { value = 21, unit = "-", source = "derived" }
+gear_5_driven = { value = 25, unit = "-", source = "derived" }
+gear_5_drive = { value = 23, unit = "-", source = "derived" }
+gear_6_driven = { value = 23, unit = "-", source = "derived" }
+gear_6_drive = { value = 24, unit = "-", source = "derived" }
+rear_sprocket = { value = 47, unit = "-", source = "catalogue" }
+front_sprocket = { value = 15, unit = "-", source = "retailer" }
+
+[chain]
+pitch = { value = 15.875, unit = "mm", source = "official", note = "5/8 inch, sold as 520" }
+links = { value = 115, unit = "-", source = "catalogue", note = "CHAIN, 520, 115L; retailers list 110 to 118" }
+
+[clutch]
+type = { value = "wet multiplate slip and assist", unit = "-", source = "official" }
+
+[service]
+chain_slack = { value = 37.5, unit = "mm", source = "official", note = "35-40" }
+rear_axle_torque = { value = 70.0, unit = "Nm", source = "official" }
+chain_adjuster_bolt_torque = { value = 10.0, unit = "Nm", source = "official" }
+
+[bearings]
+countershaft_6304 = { value = [20, 52, 15], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }
+driveshaft_left_6305 = { value = [25, 62, 17], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }
+shift_drum_16005 = { value = [25, 47, 8], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }

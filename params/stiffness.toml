@@ -1,0 +1,4 @@
+# Written by fea/structures.py from the estimated frame and swingarm geometry.
+[structure]
+frame_twist = { value = 140386, unit = "N*m/rad", source = "derived" }
+swingarm_twist = { value = 92330, unit = "N*m/rad", source = "derived" }

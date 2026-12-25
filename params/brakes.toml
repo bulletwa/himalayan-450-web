@@ -1,0 +1,18 @@
+# Brakes and ABS
+
+[front]
+disc_diameter = { value = 320.0, unit = "mm", source = "official" }
+pistons = { value = 2, unit = "-", source = "official" }
+pads = { value = "EBC FA209/2", unit = "-", source = "retailer" }
+fluid_volume = { value = 90.0, unit = "mL", source = "official" }
+
+[rear]
+disc_diameter = { value = 270.0, unit = "mm", source = "official" }
+pistons = { value = 1, unit = "-", source = "official" }
+pads = { value = "EBC FA208", unit = "-", source = "retailer" }
+fluid_volume = { value = 80.0, unit = "mL", source = "official" }
+
+[abs]
+channels = { value = 2, unit = "-", source = "official" }
+rear_switchable = { value = true, unit = "-", source = "official" }
+target_slip = { value = 0.12, unit = "-", source = "estimated" }

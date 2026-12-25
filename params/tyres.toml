@@ -1,0 +1,21 @@
+# Tyres and wheels. Force coefficients are placeholders until fitted to published motorcycle tyre data
+
+[front]
+size = { value = "90/90-21", unit = "-", source = "official" }
+rim_diameter = { value = 533.4, unit = "mm", source = "derived" }
+nominal_radius = { value = 0.3477, unit = "m", source = "derived", note = "unloaded, from size code" }
+pressure = { value = 32.0, unit = "psi", source = "official" }
+peak_mu = { value = 1.15, unit = "-", source = "estimated" }
+cornering_stiffness = { value = 14.0, unit = "1/rad", source = "estimated", note = "per unit load" }
+camber_stiffness = { value = 0.9, unit = "1/rad", source = "estimated" }
+relaxation_length = { value = 0.2, unit = "m", source = "estimated" }
+
+[rear]
+size = { value = "140/80R17", unit = "-", source = "official" }
+rim_diameter = { value = 431.8, unit = "mm", source = "derived" }
+nominal_radius = { value = 0.3279, unit = "m", source = "derived" }
+pressure = { value = 32.0, unit = "psi", source = "official" }
+peak_mu = { value = 1.2, unit = "-", source = "estimated" }
+cornering_stiffness = { value = 15.0, unit = "1/rad", source = "estimated" }
+camber_stiffness = { value = 1.0, unit = "1/rad", source = "estimated" }
+relaxation_length = { value = 0.24, unit = "m", source = "estimated" }

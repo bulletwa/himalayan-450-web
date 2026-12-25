@@ -1,0 +1,9 @@
+# The browser build (godot-rust book, "Export to Web"), single-threaded so that any static host can serve it.
+[target.wasm32-unknown-emscripten]
+rustflags = [
+	"-C", "link-args=-sSIDE_MODULE=2",
+	"-C", "llvm-args=-enable-emscripten-cxx-exceptions=0",
+	"-Z", "default-visibility=hidden",
+	"-Z", "link-native-libraries=no",
+	"-C", "panic=abort",  # no unwinding: its format differs between Rust and Godot's build
+]

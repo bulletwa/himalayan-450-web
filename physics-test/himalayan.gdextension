@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.7
+
+[libraries]
+macos.debug = "res://native.dylib"
+macos.release = "res://native.dylib"
+web.release.wasm32 = "res://himalayan_godot.wasm"

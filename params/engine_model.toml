@@ -1,0 +1,37 @@
+# Constants of the crank-angle engine model. "calibrated" values were fitted so that the simulated
+# dyno matches the published torque curve (sim/examples/calibrate.rs). A match does not prove them.
+
+[breathing]
+intake_duration = { value = 265.0, unit = "deg", source = "calibrated", note = "fit ran to the edge of its range" }
+intake_centre = { value = 118.0, unit = "deg", source = "calibrated", note = "fit ran to the edge of its range" }
+exhaust_duration = { value = 270.0, unit = "deg", source = "calibrated", note = "fit ran to the edge of its range" }
+exhaust_centre = { value = 107.3, unit = "deg", source = "calibrated" }
+intake_runner_length = { value = 0.4053, unit = "m", source = "calibrated" }
+intake_runner_diameter = { value = 37.35, unit = "mm", source = "calibrated" }
+exhaust_runner_length = { value = 0.8695, unit = "m", source = "calibrated" }
+exhaust_runner_diameter = { value = 38.71, unit = "mm", source = "calibrated" }
+intake_discharge = { value = 0.6197, unit = "-", source = "calibrated" }
+exhaust_discharge = { value = 0.6468, unit = "-", source = "calibrated" }
+muffler_backpressure = { value = 7.4533e+06, unit = "Pa/(kg/s)^2", source = "calibrated" }
+airbox_diameter = { value = 28.79, unit = "mm", source = "calibrated" }
+manifold_volume = { value = 0.0015, unit = "m^3", source = "estimated" }
+
+[combustion]
+burn_duration = { value = 62.96, unit = "deg", source = "calibrated" }
+burn_duration_per_krpm = { value = 0.9025, unit = "deg", source = "calibrated" }
+heat_loss_scale = { value = 1.6, unit = "-", source = "calibrated", note = "fit ran to the edge of its range" }
+combustion_efficiency = { value = 0.9183, unit = "-", source = "calibrated" }
+knock_retard = { value = 28.0, unit = "deg", source = "calibrated", note = "fit ran to the edge of its range" }
+knock_retard_end = { value = 4503.0, unit = "rpm", source = "calibrated" }
+wot_afr = { value = 12.9, unit = "-", source = "estimated" }
+part_load_afr = { value = 14.7, unit = "-", source = "estimated" }
+
+[friction]
+constant = { value = 1.0, unit = "bar", source = "calibrated", note = "fit ran to the edge of its range" }
+peak_pressure = { value = 0.005, unit = "-", source = "estimated" }
+speed = { value = 0.09274, unit = "bar*s/m", source = "calibrated" }
+speed_squared = { value = 0.0005, unit = "bar*s^2/m^2", source = "calibrated", note = "fit ran to the edge of its range" }
+
+[mechanism]
+reciprocating_mass = { value = 0.48, unit = "kg", source = "estimated", note = "piston, pin, rings, rod small end" }
+primary_residual = { value = 0.12, unit = "-", source = "estimated", note = "primary force left after balancer shaft" }

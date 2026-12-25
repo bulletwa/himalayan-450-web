@@ -1,0 +1,75 @@
+# Values the stage 1 physics model needs beyond the published specification. All are estimates
+# unless tagged otherwise. Positions are in mm in the design pose (suspension fully extended):
+# x forward from the rear axle, z up from the ground.
+
+[layout]
+swingarm_pivot_x = { value = 547.0, unit = "mm", source = "photo" }
+swingarm_pivot_z = { value = 494.0, unit = "mm", source = "photo" }
+countershaft_ahead_of_pivot = { value = 120.0, unit = "mm", source = "estimated" }
+countershaft_above_pivot = { value = 10.0, unit = "mm", source = "estimated" }
+steering_head_z = { value = 1000.0, unit = "mm", source = "estimated" }
+crank_ahead_of_pivot = { value = 271.0, unit = "mm", source = "photo" }
+crank_above_pivot = { value = -54.0, unit = "mm", source = "photo" }
+rider_lower_x = { value = 550.0, unit = "mm", source = "estimated" }
+rider_lower_z = { value = 920.0, unit = "mm", source = "estimated" }
+rider_hip_x = { value = 620.0, unit = "mm", source = "estimated" }
+rider_hip_z = { value = 950.0, unit = "mm", source = "estimated" }
+rider_torso_height = { value = 300.0, unit = "mm", source = "estimated" }
+aero_x = { value = 800.0, unit = "mm", source = "estimated" }
+aero_z = { value = 900.0, unit = "mm", source = "estimated" }
+
+[linkage]
+# Four-bar rising-rate linkage fitted to give about 75 mm shock stroke and a 25 percent rise in
+# motion ratio. Points are relative to the swingarm pivot (x forward, z up). Not measured.
+arm_point_x = { value = -300.0, unit = "mm", source = "estimated" }
+arm_point_z = { value = -61.0, unit = "mm", source = "estimated" }
+rocker_pivot_x = { value = -127.0, unit = "mm", source = "estimated" }
+rocker_pivot_z = { value = -146.0, unit = "mm", source = "estimated" }
+rocker_link_arm = { value = 97.0, unit = "mm", source = "estimated" }
+rocker_shock_arm = { value = 73.0, unit = "mm", source = "estimated" }
+rocker_angle = { value = -0.463, unit = "rad", source = "estimated" }
+link_length = { value = 182.0, unit = "mm", source = "estimated" }
+shock_top_x = { value = -59.0, unit = "mm", source = "estimated" }
+shock_top_z = { value = 272.0, unit = "mm", source = "estimated" }
+
+[springs]
+front_rate = { value = 10.0, unit = "N/mm", source = "estimated", note = "along the fork, gives about 30 percent rider sag" }
+front_preload = { value = 430.0, unit = "N", source = "estimated" }
+front_compression = { value = 900.0, unit = "N*s/m", source = "estimated" }
+front_rebound = { value = 1600.0, unit = "N*s/m", source = "estimated" }
+front_bump_stop_zone = { value = 40.0, unit = "mm", source = "estimated" }
+front_bump_stop_force = { value = 5000.0, unit = "N", source = "estimated" }
+rear_shock_rate = { value = 90.0, unit = "N/mm", source = "estimated" }
+rear_shock_preload = { value = 1700.0, unit = "N", source = "estimated", note = "standard notch 3 of 6" }
+rear_preload_step = { value = 150.0, unit = "N", source = "estimated" }
+rear_compression = { value = 7000.0, unit = "N*s/m", source = "estimated", note = "at the shock" }
+rear_rebound = { value = 13000.0, unit = "N*s/m", source = "estimated" }
+rear_bump_stop_zone = { value = 12.0, unit = "mm", source = "estimated" }
+rear_bump_stop_force = { value = 6000.0, unit = "N", source = "estimated" }
+
+[mass]
+rider_lower = { value = 40.0, unit = "kg", source = "estimated" }
+rider_upper = { value = 35.0, unit = "kg", source = "estimated" }
+
+[inertia]
+crank = { value = 0.025, unit = "kg*m^2", source = "estimated", note = "crank, magneto and clutch basket at crank speed" }
+
+[tyre]
+front_vertical_stiffness = { value = 130000.0, unit = "N/m", source = "press", note = "published sport bike model" }
+rear_vertical_stiffness = { value = 141000.0, unit = "N/m", source = "press" }
+vertical_damping = { value = 800.0, unit = "N*s/m", source = "press" }
+front_crown_radius = { value = 45.0, unit = "mm", source = "derived", note = "half the section width" }
+rear_crown_radius = { value = 70.0, unit = "mm", source = "derived" }
+longitudinal_stiffness = { value = 20.0, unit = "1", source = "estimated", note = "per unit load" }
+pneumatic_trail = { value = 25.0, unit = "mm", source = "estimated" }
+rolling_resistance = { value = 0.015, unit = "-", source = "estimated" }
+load_sensitivity = { value = 0.05, unit = "-", source = "estimated" }
+
+[controls]
+max_steer = { value = 0.61, unit = "rad", source = "estimated" }
+steering_damping = { value = 1.5, unit = "N*m*s/rad", source = "estimated" }
+front_brake_torque = { value = 800.0, unit = "N*m", source = "estimated" }
+rear_brake_torque = { value = 350.0, unit = "N*m", source = "estimated" }
+clutch_capacity = { value = 75.0, unit = "N*m", source = "estimated" }
+slipper_capacity = { value = 25.0, unit = "N*m", source = "estimated", note = "back torque limit of the slip clutch" }
+driveline_efficiency = { value = 0.95, unit = "-", source = "derived", note = "dyno over claimed power" }

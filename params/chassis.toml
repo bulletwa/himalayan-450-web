@@ -1,0 +1,37 @@
+# Geometry and mass
+
+[geometry]
+wheelbase = { value = 1510.0, unit = "mm", source = "official" }
+rake = { value = 26.5, unit = "deg", source = "press", note = "Cycle World; one source says 25.8" }
+trail = { value = 127.0, unit = "mm", source = "press" }
+swingarm_length = { value = 570.0, unit = "mm", source = "photo", note = "camera fit, about +/- 4 percent" }
+swingarm_pivot_height = { value = 494.0, unit = "mm", source = "photo" }
+swingarm_pivot_forward_of_rear_axle = { value = 547.0, unit = "mm", source = "photo" }
+ground_clearance = { value = 230.0, unit = "mm", source = "official", note = "owner manual and sales sheet; spec pages say 224" }
+length = { value = 2285.0, unit = "mm", source = "official", note = "owner manual; spec pages say 2245" }
+width = { value = 852.0, unit = "mm", source = "official" }
+height = { value = 1316.0, unit = "mm", source = "official" }
+seat_height_low = { value = 825.0, unit = "mm", source = "official" }
+seat_height_high = { value = 845.0, unit = "mm", source = "official" }
+
+[mass]
+kerb = { value = 196.0, unit = "kg", source = "official", note = "90 percent fuel and oil; owner manual says 195 without accessories" }
+dry = { value = 181.0, unit = "kg", source = "official" }
+gross = { value = 394.0, unit = "kg", source = "official" }
+fuel_tank = { value = 17.0, unit = "L", source = "official" }
+front_weight_fraction = { value = 0.49, unit = "-", source = "estimated", note = "no published split" }
+cog_height = { value = 0.64, unit = "m", source = "estimated", note = "without rider" }
+rider = { value = 75.0, unit = "kg", source = "estimated" }
+
+[aero]
+drag_area = { value = 0.52, unit = "m^2", source = "estimated", note = "CdA with rider, set against one filmed full-throttle run" }
+lift_area = { value = 0.05, unit = "m^2", source = "estimated" }
+
+[service]
+front_fork_pinch_torque = { value = 25.0, unit = "Nm", source = "official" }
+max_payload = { value = 196.0, unit = "kg", source = "official" }
+
+[bearings]
+steering_head_taper = { value = [30, 55, 17], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }
+front_wheel_6004 = { value = [20, 42, 12], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }
+rear_wheel_6205 = { value = [25, 52, 15], unit = "mm", source = "catalogue", note = "bore, outside diameter, width" }

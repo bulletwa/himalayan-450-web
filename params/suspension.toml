@@ -1,0 +1,22 @@
+# Fork and linkage monoshock
+
+[front]
+type = { value = "43 mm USD Showa", unit = "-", source = "official" }
+wheel_travel = { value = 200.0, unit = "mm", source = "official" }
+fork_oil_right = { value = 589.0, unit = "mL", source = "official" }
+fork_oil_left = { value = 507.0, unit = "mL", source = "official" }
+spring_rate = { value = 6.5, unit = "N/mm", source = "estimated", note = "wheel rate, both legs combined is calibrated from sag" }
+compression_damping = { value = 900.0, unit = "N*s/m", source = "estimated" }
+rebound_damping = { value = 1600.0, unit = "N*s/m", source = "estimated" }
+seal_inner = { value = 43.0, unit = "mm", source = "retailer" }
+seal_outer = { value = 54.0, unit = "mm", source = "retailer" }
+seal_height = { value = 11.0, unit = "mm", source = "retailer" }
+
+[rear]
+preload_positions = { value = 6, unit = "-", source = "official" }
+preload_standard = { value = 3, unit = "-", source = "official", note = "rider only; 6 when fully loaded" }
+type = { value = "linkage monoshock", unit = "-", source = "official" }
+wheel_travel = { value = 200.0, unit = "mm", source = "official" }
+wheel_rate = { value = 14.0, unit = "N/mm", source = "estimated", note = "at the wheel; linkage geometry not yet fitted" }
+compression_damping = { value = 1100.0, unit = "N*s/m", source = "estimated" }
+rebound_damping = { value = 2000.0, unit = "N*s/m", source = "estimated" }
